@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>广元避暑地 · 滑动推荐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f4f0 0%, #d4e9e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 主卡片 — 滑动容器 */
+        .slider-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0, 20, 10, 0.25);
+            overflow: hidden;
+            padding: 24px 20px 30px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1d4a3b;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            padding-left: 8px;
+        }
+        h1 small {
+            font-size: 0.95rem;
+            font-weight: 400;
+            color: #3d7a63;
+            background: rgba(70, 140, 110, 0.15);
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin-left: 6px;
+        }
+
+        .subhead {
+            color: #2d6b56;
+            padding-left: 12px;
+            margin-bottom: 20px;
+            font-weight: 400;
+            font-size: 1rem;
+            border-left: 4px solid #4b9b7a;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 0 20px 20px 0;
+            width: fit-content;
+            padding-right: 20px;
+        }
+
+        /* 滑动区域 + 翻页指示 */
+        .slide-wrapper {
+            position: relative;
+            margin: 12px 0 16px;
+        }
+
+        .slide-track {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            gap: 18px;
+            padding: 8px 4px 20px 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #5fa389 #d2e6de;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 28px;
+        }
+
+        .slide-track::-webkit-scrollbar {
+            height: 6px;
+        }
+        .slide-track::-webkit-scrollbar-track {
+            background: #d2e6de;
+            border-radius: 12px;
+        }
+        .slide-track::-webkit-scrollbar-thumb {
+            background: #3d8268;
+            border-radius: 12px;
+        }
+
+        /* 每一页 —— 卡片 */
+        .place-card {
+            flex: 0 0 92%;
+            scroll-snap-align: start;
+            background: white;
+            border-radius: 32px;
+            padding: 18px 18px 22px;
+            box-shadow: 0 8px 18px rgba(30, 60, 45, 0.10);
+            transition: transform 0.1s ease;
+            border: 1px solid rgba(220, 240, 230, 0.8);
+        }
+
+        .place-card img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 24px;
+            background: #cbdcd2;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            display: block;
+        }
+
+        .place-name {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 16px 0 6px 0;
+            color: #173e31;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .place-name span {
+            background: #dff0e9;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #1f5a46;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+        }
+
+        .place-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #1f3f33;
+            background: #f3faf7;
+            padding: 14px 16px;
+            border-radius: 24px;
+            margin: 12px 0 8px;
+            border: 1px solid #e2f0ea;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        /* 交互按钮组 */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #1e4f3c;
+            box-shadow: 0 4px 8px rgba(0, 30, 15, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: 0.15s ease;
+            border: 1px solid rgba(100, 170, 140, 0.2);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(2px);
+            flex: 1 1 auto;
+        }
+
+        .btn-primary {
+            background: #1f5e48;
+            color: white;
+            border: none;
+            box-shadow: 0 6px 12px rgba(30, 85, 65, 0.25);
+        }
+        .btn-primary:hover {
+            background: #194a38;
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #3d7a63;
+            color: #1f5e48;
+        }
+        .btn-outline:hover {
+            background: #e5f3ed;
+        }
+
+        .btn-jump {
+            background: #d8eee5;
+            border: 1px solid #7db49f;
+            color: #0c3d2d;
+            font-weight: 500;
+        }
+        .btn-jump:hover {
+            background: #c2e2d4;
+        }
+
+        .btn:active {
+            transform: scale(0.94);
+        }
+
+        .page-indicator {
+            background: rgba(30, 70, 55, 0.08);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            color: #164a38;
+            font-weight: 450;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(80, 150, 120, 0.2);
+            white-space: nowrap;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            text-align: center;
+            color: #397a62;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            letter-spacing: 0.3px;
+            border-top: 1px solid rgba(80, 130, 105, 0.15);
+            padding-top: 18px;
+        }
+
+        /* 占位图片 (由于无实际图片，用纯色+emoji) */
+        .img-placeholder {
+            background: #b8d5c6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.2rem;
+            color: #285a46;
+            font-weight: 300;
+            background-image: linear-gradient(145deg, #9bc2af, #b4d6c4);
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .slider-card {
+                padding: 16px 12px 20px;
+                border-radius: 32px;
+            }
+            .place-card {
+                flex: 0 0 88%;
+                padding: 14px;
+            }
+            .btn {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slider-card">
+        <h1>
+            🌿 广元·避暑
+            <small>3处</small>
+        </h1>
+        <div class="subhead">⛰️ 曾家山 · 唐家河 · 青溪古镇</div>
+
+        <!-- 滑动区域 -->
+        <div class="slide-wrapper">
+            <div class="slide-track" id="slideTrack">
+                <!-- 卡片 1: 曾家山 -->
+                <div class="place-card">
+                    <div class="img-placeholder" style="background: #aac2b4; color: #1a4f38;">
+                        🌲⛰️
+                    </div>
+                    <div class="place-name">
+                        曾家山
+                        <span>海拔 1500m</span>
+                    </div>
+                    <div class="place-desc">
+                        年均气温仅12℃，夏季平均23℃。森林覆盖率达74%，负氧离子爆表。溶洞、天坑、高山草甸，是川北“天然空调”与康养首选。
+                    </div>
+                </div>
+
+                <!-- 卡片 2: 唐家河 -->
+                <div class="place-card">
+                    <div class="img-placeholder" style="background: #8db8a2; color: #1b4634;">
+                        🐼🌿
+                    </div>
+                    <div class="place-name">
+                        唐家河
+                        <span>自然保护区</span>
+                    </div>
+                    <div class="place-desc">
+                        国家级自然保护区，夏季均温22℃。溪流纵横，绿荫如盖。可偶遇大熊猫、金丝猴。徒步溯溪，避暑观鸟，野趣十足。
+                    </div>
+                </div>
+
+                <!-- 卡片 3: 青溪古镇 -->
+                <div class="place-card">
+                    <div class="img-placeholder" style="background: #c0d5c7; color: #1d4f3b;">
+                        🏘️🍃
+                    </div>
+                    <div class="place-name">
+                        青溪古镇
+                        <span>阴平古道</span>
+                    </div>
+                    <div class="place-desc">
+                        距今1700余年，三国重镇。青石板路，清溪穿镇。夏季凉风习习，悠闲慢生活。特色“青溪豆腐”与山间野宿，令人忘暑。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 交互控制区: 滑动翻页 + 按钮跳转 -->
+        <div class="action-bar">
+            <div class="nav-buttons">
+                <button class="btn btn-outline" id="prevBtn">◀ 上一页</button>
+                <button class="btn btn-outline" id="nextBtn">下一页 ▶</button>
+            </div>
+            <div class="page-indicator" id="pageIndicator">1 / 3</div>
+        </div>
+
+        <!-- 额外跳转按钮: 直接跳至指定避暑地 (基础交互) -->
+        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+            <button class="btn btn-jump" data-target="0">⛰️ 曾家山</button>
+            <button class="btn btn-jump" data-target="1">🌿 唐家河</button>
+            <button class="btn btn-jump" data-target="2">🏘️ 青溪古镇</button>
+        </div>
+
+        <div class="footer-note">
+            ← 滑动卡片 · 点击按钮跳转 →
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const track = document.getElementById('slideTrack');
+            const cards = track.querySelectorAll('.place-card');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicator = document.getElementById('pageIndicator');
+
+            if (!track || cards.length === 0) return;
+
+            // 更新指示器 (基于滚动位置)
+            function updateIndicator() {
+                const scrollLeft = track.scrollLeft;
+                const cardWidth = cards[0].getBoundingClientRect().width + 18; // 包含gap
+                const totalWidth = track.scrollWidth - track.clientWidth;
+                // 计算当前页 (0-based)
+                let index = Math.round(scrollLeft / (cardWidth));
+                if (index < 0) index = 0;
+                if (index >= cards.length) index = cards.length - 1;
+                // 额外修正: 如果滚动到最右, 显示最后一页
+                if (scrollLeft >= totalWidth - 2) {
+                    index = cards.length - 1;
+                }
+                indicator.textContent = `${index + 1} / ${cards.length}`;
+            }
+
+            // 滚动到指定卡片 (平滑)
+            function scrollToCard(index) {
+                if (index < 0) index = 0;
+                if (index >= cards.length) index = cards.length - 1;
+                const card = cards[index];
+                if (!card) return;
+                // 计算滚动位置：卡片居中 (但scroll-snap会自动吸附，我们只需要滚到卡片左边)
+                const trackRect = track.getBoundingClientRect();
+                const cardRect = card.getBoundingClientRect();
+                // 相对偏移: 卡片左边缘 - track左边缘 + 一些间距 (居中效果更好)
+                const scrollLeft = card.offsetLeft - track.offsetLeft - 4; 
+                track.scrollTo({
+                    left: Math.max(0, scrollLeft),
+                    behavior: 'smooth'
+                });
+                // 更新指示器 (滚动结束后会触发scroll事件)
+                setTimeout(updateIndicator, 400);
+            }
+
+            // 下一页
+            function nextPage() {
+                const scrollLeft = track.scrollLeft;
+                const cardWidth = cards[0].getBoundingClientRect().width + 18;
+                let currentIndex = Math.round(scrollLeft / cardWidth);
+                if (currentIndex >= cards.length - 1) {
+                    // 如果已经在最后一页，循环到第一页 (也可以不动，这里做循环)
+                    scrollToCard(0);
+                } else {
+                    scrollToCard(currentIndex + 1);
+                }
+            }
+
+            // 上一页
+            function prevPage() {
+                const scrollLeft = track.scrollLeft;
+                const cardWidth = cards[0].getBoundingClientRect().width + 18;
+                let currentIndex = Math.round(scrollLeft / cardWidth);
+                if (currentIndex <= 0) {
+                    // 如果在第一页，跳到最后一页
+                    scrollToCard(cards.length - 1);
+                } else {
+                    scrollToCard(currentIndex - 1);
+                }
+            }
+
+            // 监听滚动事件 (手动滑动时更新指示器)
+            track.addEventListener('scroll', function() {
+                // 使用 requestAnimationFrame 节流
+                window.requestAnimationFrame(updateIndicator);
+            });
+
+            // 点击 上一页/下一页
+            prevBtn.addEventListener('click', prevPage);
+            nextBtn.addEventListener('click', nextPage);
+
+            // 按钮跳转 (data-target)
+            const jumpBtns = document.querySelectorAll('.btn-jump');
+            jumpBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const target = parseInt(this.getAttribute('data-target'), 10);
+                    if (!isNaN(target) && target >= 0 && target < cards.length) {
+                        scrollToCard(target);
+                    }
+                });
+            });
+
+            // 额外：添加 resize 重新计算指示器
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(updateIndicator, 200);
+            });
+
+            // 初始化指示器 (延迟等待布局完成)
+            setTimeout(updateIndicator, 100);
+            // 再补一次确保
+            setTimeout(updateIndicator, 500);
+
+            // 点击卡片本身不产生副作用 (保留)
+        })();
+    </script>
+</body>
+</html>
