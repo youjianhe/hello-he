@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>广元避暑 · 手账风</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fdf8f0;
+            font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 24px 16px 40px;
+            color: #2d4a3a;
+        }
+
+        /* 手账风格标题 */
+        .header-tape {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: #f5ebe0;
+            padding: 16px 20px;
+            border-radius: 60px 20px 60px 20px;
+            box-shadow: 0 6px 0 #d8c8b8;
+            border: 2px solid #cbb9a6;
+        }
+
+        .header-tape h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1e4d38;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 #e2d3c4;
+        }
+
+        .header-tape span {
+            background: #d8e3d6;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            border: 2px dashed #4b7a62;
+        }
+
+        /* 摘要标签 */
+        .intro-sticker {
+            background: #faf1e8;
+            padding: 12px 18px;
+            border-radius: 30px 10px 30px 10px;
+            margin-bottom: 28px;
+            border-left: 8px solid #7fa68e;
+            font-weight: 500;
+            font-size: 1.1rem;
+            box-shadow: inset 0 -4px 0 #dccfc2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .intro-sticker i {
+            font-style: normal;
+            background: #c2d9cb;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        /* 网格卡片布局 —— 替代滑动 */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        /* 每张卡片 类似手账贴纸 */
+        .sticker-card {
+            background: white;
+            border-radius: 30px 12px 30px 12px;
+            padding: 14px 12px 18px;
+            box-shadow: 0 6px 0 #d1c3b4, 0 10px 18px rgba(60, 50, 40, 0.08);
+            border: 2px solid #cfbfae;
+            transition: 0.15s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .sticker-card:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 0 #b8a796;
+        }
+
+        .sticker-card .emoji-big {
+            font-size: 2.8rem;
+            background: #e9f2ec;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 8px;
+            border: 3px solid #b6cdbd;
+        }
+
+        .sticker-card .place-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1d462f;
+            margin: 6px 0 2px;
+        }
+
+        .sticker-card .tag {
+            background: #e0ebe3;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            color: #1e5a3f;
+            border: 1px solid #9bb8a6;
+        }
+
+        /* 简介区域 —— 默认隐藏，点击展开 */
+        .desc-fold {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.25s ease, padding 0.2s ease;
+            background: #f7f3ec;
+            border-radius: 20px;
+            margin-top: 6px;
+            padding: 0 10px;
+            width: 100%;
+            border: 1px dashed #b8c9bb;
+        }
+
+        .desc-fold.open {
+            max-height: 180px;
+            padding: 12px 10px;
+            margin-top: 12px;
+        }
+
+        .desc-fold p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #2b4d3b;
+            margin: 0;
+        }
+
+        /* 交互按钮区 */
+        .action-cluster {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0 12px;
+        }
+
+        .btn-rustic {
+            background: #f2e6db;
+            border: 2px solid #b7a390;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #2d4f3a;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.1s ease;
+            box-shadow: 0 4px 0 #b7a28e;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 1 auto;
+        }
+
+        .btn-rustic:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #a08b79;
+        }
+
+        .btn-rustic.primary {
+            background: #287456;
+            border-color: #1b523c;
+            color: white;
+            box-shadow: 0 4px 0 #12402f;
+        }
+
+        .btn-rustic.primary:active {
+            box-shadow: 0 1px 0 #0d3023;
+        }
+
+        .jump-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .jump-group .btn-rustic {
+            flex: 0 0 auto;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            background: #d9e4dc;
+            border-color: #8fa794;
+            box-shadow: 0 3px 0 #7a8f82;
+        }
+
+        .footer-remark {
+            text-align: center;
+            color: #7b8f7c;
+            font-size: 0.8rem;
+            border-top: 2px dotted #cfc1b2;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .grid-container {
+                gap: 14px;
+            }
+            .sticker-card .emoji-big {
+                width: 60px;
+                height: 60px;
+                font-size: 2.2rem;
+            }
+            .header-tape h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 手账头 -->
+    <div class="header-tape">
+        <h1>🌿 广元·凉夏</h1>
+        <span>避暑手账</span>
+    </div>
+
+    <div class="intro-sticker">
+        🧊 3处清凉秘境 · 点击卡片展开详情
+        <i>曾家山 · 唐家河 · 青溪</i>
+    </div>
+
+    <!-- 网格卡片 (4个卡片, 其中最后一个是额外彩蛋, 但主内容3个) -->
+    <div class="grid-container" id="cardGrid">
+        <!-- 1. 曾家山 -->
+        <div class="sticker-card" data-index="0">
+            <div class="emoji-big">🏔️</div>
+            <div class="place-name">曾家山</div>
+            <div class="tag">⛅ 23°C · 康养</div>
+            <div class="desc-fold" id="desc0">
+                <p>🌲 森林覆盖率74%，夏季均温23℃。溶洞、草甸、云海，川北“天然空调”，负氧离子爆表。</p>
+            </div>
+        </div>
+
+        <!-- 2. 唐家河 -->
+        <div class="sticker-card" data-index="1">
+            <div class="emoji-big">🐼</div>
+            <div class="place-name">唐家河</div>
+            <div class="tag">🌿 22°C · 保护区</div>
+            <div class="desc-fold" id="desc1">
+                <p>🌊 国家级自然保护区，溪流纵横。可偶遇大熊猫、金丝猴。徒步溯溪，野趣十足，避暑观鸟天堂。</p>
+            </div>
+        </div>
+
+        <!-- 3. 青溪古镇 -->
+        <div class="sticker-card" data-index="2">
+            <div class="emoji-big">🏘️</div>
+            <div class="place-name">青溪古镇</div>
+            <div class="tag">🍵 24°C · 三国</div>
+            <div class="desc-fold" id="desc2">
+                <p>🏛️ 1700年历史，阴平古道。青石板路，清溪穿镇。凉风习习，尝“青溪豆腐”，住山间野宿。</p>
+            </div>
+        </div>
+
+        <!-- 4. 额外彩蛋：推荐一处小众避暑地 (同样满足图片/简介要求，用emoji代替图片) -->
+        <div class="sticker-card" data-index="3">
+            <div class="emoji-big">🌊</div>
+            <div class="place-name">白龙湖</div>
+            <div class="tag">🚤 21°C · 湖光</div>
+            <div class="desc-fold" id="desc3">
+                <p>💧 白龙湖国家级风景名胜区，水质清澈，夏季凉爽。乘船游湖、湖畔露营，是广元近郊亲水避暑佳地。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 交互控制：全部展开/全部收起 + 跳转 -->
+    <div class="action-cluster">
+        <button class="btn-rustic primary" id="expandAllBtn">📖 全部展开</button>
+        <button class="btn-rustic" id="collapseAllBtn">📕 全部收起</button>
+    </div>
+
+    <!-- 跳转按钮 (跳转到具体卡片) -->
+    <div class="jump-group">
+        <button class="btn-rustic" data-target="0">⛰️ 曾家山</button>
+        <button class="btn-rustic" data-target="1">🐼 唐家河</button>
+        <button class="btn-rustic" data-target="2">🏘️ 青溪古镇</button>
+        <button class="btn-rustic" data-target="3">🌊 白龙湖</button>
+    </div>
+
+    <div class="footer-remark">
+        ✦ 点击卡片展开简介 · 一键跳转 ✦
+    </div>
+
+    <script>
+        (function() {
+            // 获取所有卡片和描述
+            const cards = document.querySelectorAll('.sticker-card');
+            const descs = document.querySelectorAll('.desc-fold');
+            const expandBtn = document.getElementById('expandAllBtn');
+            const collapseBtn = document.getElementById('collapseAllBtn');
+            const jumpBtns = document.querySelectorAll('.jump-group .btn-rustic');
+
+            // ---- 点击卡片 展开/收起 简介 ----
+            cards.forEach((card, index) => {
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是按钮本身，不触发卡片toggle (按钮跳转单独处理)
+                    if (e.target.closest('.btn-rustic')) return;
+                    
+                    const desc = this.querySelector('.desc-fold');
+                    if (desc) {
+                        desc.classList.toggle('open');
+                    }
+                });
+            });
+
+            // ---- 全部展开 ----
+            expandBtn.addEventListener('click', function() {
+                descs.forEach(desc => {
+                    desc.classList.add('open');
+                });
+            });
+
+            // ---- 全部收起 ----
+            collapseBtn.addEventListener('click', function() {
+                descs.forEach(desc => {
+                    desc.classList.remove('open');
+                });
+            });
+
+            // ---- 跳转按钮：滚动到对应卡片，并展开其简介 ----
+            jumpBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation(); // 防止冒泡触发卡片点击
+                    const targetIdx = parseInt(this.getAttribute('data-target'), 10);
+                    if (isNaN(targetIdx) || targetIdx < 0 || targetIdx >= cards.length) return;
+
+                    const targetCard = cards[targetIdx];
+                    const targetDesc = descs[targetIdx];
+
+                    // 滚动到卡片位置 (平滑)
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    // 展开该卡片简介 (如果已展开则不变)
+                    if (targetDesc && !targetDesc.classList.contains('open')) {
+                        // 收起其他所有卡片 (可选项, 让跳转更干净)
+                        descs.forEach(d => d.classList.remove('open'));
+                        targetDesc.classList.add('open');
+                    } else if (targetDesc) {
+                        // 如果已经展开，也可以保持
+                        // 但为了交互清晰，我们确保只有它展开(可选)
+                        // 此处保留: 仅展开这一个
+                        descs.forEach(d => d.classList.remove('open'));
+                        targetDesc.classList.add('open');
+                    }
+                });
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
